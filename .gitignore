@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local environment / secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local design-review & skill tooling (not part of the app)
+.agents/
+.impeccable/
+skills-lock.json

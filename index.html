@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0B0D" />
+    <meta
+      name="description"
+      content="rakit.core — komponen PC presisi untuk ruang kerja yang tenang. Jelajahi sembilan komponen studio dalam katalog dan bay inspeksi 3D."
+    />
+    <title>rakit.core — Komponen presisi untuk ruang kerja yang tenang</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#koleksi">Lewati ke koleksi</a>
+
+    <header class="site-header" id="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#beranda" aria-label="rakit.core — beranda">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+              <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="1.6" />
+              <path d="M8 19V9h6.2a3.4 3.4 0 0 1 1.1 6.6L18.8 19h-3l-2.7-3H10.7v3H8Zm2.7-5.3h3.1a1.2 1.2 0 0 0 0-2.4h-3.1v2.4Z" fill="currentColor" />
+              <circle cx="21.4" cy="8.6" r="1.6" fill="var(--accent)" />
+            </svg>
+          </span>
+          <span class="brand-word">rakit<span class="brand-dot">.</span>core</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="#koleksi">Koleksi</a>
+          <button type="button" class="nav-btn" id="nav-studio">Studio 3D</button>
+        </nav>
+
+        <div class="header-tools">
+          <label class="header-search" for="search-desktop">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.6" stroke="currentColor" stroke-width="1.6" />
+              <path d="m13.4 13.4 3.4 3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span class="visually-hidden">Cari komponen</span>
+            <input id="search-desktop" type="search" placeholder="Cari komponen…" autocomplete="off" data-search />
+          </label>
+
+          <button type="button" class="cart-pill" id="cart-open" aria-haspopup="dialog" aria-controls="cart-drawer">
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+              <path d="M3 4h2.2l1.9 8.6h7.7l1.6-6H6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="8.2" cy="15.8" r="1.3" fill="currentColor" />
+              <circle cx="14" cy="15.8" r="1.3" fill="currentColor" />
+            </svg>
+            <span class="cart-pill-label">Rakitan</span>
+            <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+            <span class="visually-hidden" id="cart-count-sr">, 0 item</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="beranda" aria-labelledby="hero-title">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker">Katalog studio · Edisi 2026</p>
+            <h1 id="hero-title" class="hero-title">
+              Komponen presisi.<br />
+              Dirancang untuk ruang kerja yang <span class="hero-title-accent">tenang.</span>
+            </h1>
+            <p class="hero-lede">
+              Sembilan komponen pilihan untuk workstation yang senyap, gelap, dan tahan lama.
+              Putar, bongkar, dan periksa setiap lapisan sebelum masuk ke rakitan Anda.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#koleksi">
+                Jelajahi Koleksi
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <button type="button" class="btn btn-ghost" id="hero-open-gpu">Buka Flagship 3D</button>
+            </div>
+            <dl class="hero-facts" aria-label="Sekilas koleksi rakit.core">
+              <div>
+                <dt>Komponen</dt>
+                <dd>9 terkurasi</dd>
+              </div>
+              <div>
+                <dt>Kategori</dt>
+                <dd>8 kategori</dd>
+              </div>
+              <div>
+                <dt>Garansi studio</dt>
+                <dd>Hingga 10 tahun</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-stage-wrap">
+            <div class="bay hero-bay" id="hero-bay">
+              <div class="bay-top">
+                <div class="bay-id">
+                  <span class="bay-tag">Flagship · RC-GPU-24</span>
+                  <span class="bay-title">Monolith R24 Studio</span>
+                </div>
+                <div class="bay-modes" role="group" aria-label="Mode inspeksi flagship">
+                  <button type="button" class="mode-btn is-active" data-hero-mode="assembly" aria-pressed="true">Rakit</button>
+                  <button type="button" class="mode-btn" data-hero-mode="exploded" aria-pressed="false">Bongkar</button>
+                  <button type="button" class="mode-btn" data-hero-mode="xray" aria-pressed="false">X-Ray</button>
+                </div>
+              </div>
+
+              <div class="viewer-frame hero-viewer-frame">
+                <div
+                  class="viewer hero-viewer"
+                  id="hero-viewer"
+                  data-label="Model 3D ilustratif Monolith R24 Studio: kartu grafis flagship dengan tiga kipas, heatsink, dan backplate"
+                ></div>
+                <p class="viewer-hover" id="hero-hover" hidden></p>
+                <p class="viewer-loading" id="hero-loading">Menyiapkan bay 3D…</p>
+              </div>
+
+              <div class="bay-hint">
+                <span class="bay-hint-drag">Tarik untuk memutar</span>
+                <span class="bay-hint-mode" id="hero-mode-note">Tampilan rakitan utuh</span>
+                <button type="button" class="chip-btn" id="hero-spin" aria-pressed="true" title="Hentikan atau lanjutkan putaran">
+                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+                    <path d="M16 10a6 6 0 1 1-1.8-4.3M16 4v3.6h-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>Putar otomatis</span>
+                </button>
+              </div>
+
+              <dl class="hero-spec-strip" aria-label="Spesifikasi utama Monolith R24 Studio">
+                <div>
+                  <dt>VRAM</dt>
+                  <dd>24GB GDDR7</dd>
+                </div>
+                <div>
+                  <dt>Estimasi TDP</dt>
+                  <dd>320 W</dd>
+                </div>
+                <div>
+                  <dt>Harga</dt>
+                  <dd>Rp 26.400.000</dd>
+                </div>
+              </dl>
+            </div>
+            <p class="bay-disclaimer">
+              Model 3D bersifat ilustratif dan dibuat secara prosedural — bukan CAD resmi pabrikan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="pillars" aria-label="Prinsip material dan layanan">
+        <div class="shell pillars-inner">
+          <div class="pillar">
+            <span class="pillar-label">01 · Material</span>
+            <p class="pillar-text">Aluminium anodized CNC</p>
+            <p class="pillar-note">Permukaan matte yang tidak menyilaukan di meja kerja.</p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-label">02 · Akustik</span>
+            <p class="pillar-text">Hingga &lt;22 dBA</p>
+            <p class="pillar-note">Kurva kipas dan pompa disetel untuk fokus jangka panjang.</p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-label">03 · Layanan</span>
+            <p class="pillar-text">Garansi Studio hingga 10 tahun</p>
+            <p class="pillar-note">Pendampingan rakitan dan klaim langsung ke studio kami.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="collection" id="koleksi" aria-labelledby="collection-title">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <h2 id="collection-title" class="section-title">Koleksi komponen</h2>
+              <p class="section-sub" id="collection-count" aria-live="polite">Menampilkan 9 dari 9 komponen</p>
+            </div>
+            <div class="section-tools">
+              <label class="tool-search" for="search-mobile">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.6" stroke="currentColor" stroke-width="1.6" />
+                  <path d="m13.4 13.4 3.4 3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <span class="visually-hidden">Cari komponen di koleksi</span>
+                <input id="search-mobile" type="search" placeholder="Cari nama, SKU, kategori…" autocomplete="off" data-search />
+              </label>
+              <label class="tool-sort" for="sort">
+                <span class="visually-hidden">Urutkan komponen</span>
+                <select id="sort">
+                  <option value="default">Urutan kurasi</option>
+                  <option value="price-asc">Harga terendah</option>
+                  <option value="price-desc">Harga tertinggi</option>
+                  <option value="tdp-desc">TDP tertinggi</option>
+                </select>
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="m5.5 8 4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="category-pills" role="group" aria-label="Filter kategori"></div>
+
+          <div class="product-grid" id="product-grid"></div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <p class="empty-title">Belum ada komponen yang cocok.</p>
+            <p class="empty-note">Coba kata kunci lain atau tampilkan semua kategori.</p>
+            <button type="button" class="btn btn-ghost" id="reset-filters">Atur ulang filter</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="studio-note" aria-labelledby="studio-note-title">
+        <div class="shell studio-note-inner">
+          <div>
+            <h2 id="studio-note-title" class="studio-note-title">Dari bay inspeksi ke meja Anda.</h2>
+            <p class="studio-note-text">
+              Setiap komponen dapat diputar, dibongkar menjadi lapisan-lapisannya, dan diperiksa
+              dalam mode sinar-X langsung di peramban. Tidak ada berkas atau aplikasi tambahan yang perlu dipasang.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="studio-open-gpu">Inspeksi Monolith R24</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-brand">
+          <span class="brand-word">rakit<span class="brand-dot">.</span>core</span>
+          <p>Komponen presisi untuk ruang kerja yang tenang.</p>
+        </div>
+        <div class="footer-meta">
+          <p>Jam konsultasi studio: Senin–Sabtu, 10.00–19.00 WIB</p>
+          <p>Pemesanan di halaman ini adalah simulasi. Tidak ada pembayaran yang diproses.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 3D Inspector modal -->
+    <div class="modal" id="inspector" hidden>
+      <div class="modal-backdrop" data-close-inspector></div>
+      <div
+        class="inspector-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="inspector-title"
+        aria-describedby="inspector-desc"
+      >
+        <header class="inspector-head">
+          <div>
+            <p class="inspector-cat" id="inspector-cat">Grafis</p>
+            <h2 class="inspector-title" id="inspector-title">Monolith R24 Studio</h2>
+          </div>
+          <button type="button" class="icon-btn" id="inspector-close" aria-label="Tutup inspeksi 3D">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="inspector-body">
+          <div class="inspector-viewer-col">
+            <div class="bay inspector-bay">
+              <div class="viewer-frame inspector-frame">
+                <div class="viewer inspector-viewer" id="inspector-viewer" data-label="Model 3D ilustratif komponen"></div>
+                <p class="viewer-hover" id="inspector-hover" hidden></p>
+                <p class="viewer-loading" id="inspector-loading">Menyiapkan bay 3D…</p>
+              </div>
+
+              <div class="inspector-controls">
+                <div class="bay-modes" role="group" aria-label="Mode inspeksi">
+                  <button type="button" class="mode-btn" data-ins-mode="assembly" aria-pressed="false">Rakit</button>
+                  <button type="button" class="mode-btn" data-ins-mode="exploded" aria-pressed="false">Bongkar</button>
+                  <button type="button" class="mode-btn" data-ins-mode="xray" aria-pressed="false">X-Ray</button>
+                </div>
+                <div class="inspector-actions">
+                  <button type="button" class="chip-btn" id="inspector-spin" aria-pressed="true">Putar otomatis</button>
+                  <button type="button" class="chip-btn" id="inspector-reset">Atur ulang tampilan</button>
+                </div>
+              </div>
+
+              <div class="explode-row">
+                <label for="explode-range" class="explode-label">Tingkat bongkar</label>
+                <input id="explode-range" class="explode-range" type="range" min="0" max="100" step="1" value="0" aria-valuetext="0%, rakitan utuh" />
+                <output for="explode-range" class="explode-value" id="explode-output">0%</output>
+              </div>
+
+              <p class="bay-hint inspector-hint">
+                <span>Tarik untuk memutar · gulir untuk zoom · tombol panah memutar, + / − zoom, R mengatur ulang</span>
+              </p>
+            </div>
+            <p class="bay-disclaimer">
+              Model 3D ilustratif & prosedural, bukan CAD resmi. Label bagian ditampilkan pada mode Bongkar dan X-Ray.
+            </p>
+          </div>
+
+          <div class="inspector-detail-col">
+            <div class="inspector-meta">
+              <span class="inspector-sku" id="inspector-sku">RC-GPU-24</span>
+              <span class="inspector-tdp" id="inspector-tdp">320 W TDP</span>
+            </div>
+            <p class="inspector-price" id="inspector-price">Rp 26.400.000</p>
+            <p class="inspector-desc" id="inspector-desc"></p>
+
+            <dl class="spec-list" id="inspector-specs"></dl>
+
+            <div class="purchase-row">
+              <div class="qty-stepper" role="group" aria-label="Jumlah">
+                <button type="button" class="qty-btn" id="inspector-qty-dec" aria-label="Kurangi jumlah">−</button>
+                <span class="qty-value" id="inspector-qty" aria-live="polite">1</span>
+                <button type="button" class="qty-btn" id="inspector-qty-inc" aria-label="Tambah jumlah">+</button>
+              </div>
+              <button type="button" class="btn btn-primary btn-grow" id="inspector-add">Tambah ke rakitan</button>
+            </div>
+            <p class="purchase-note">Estimasi TDP dan rekomendasi PSU dihitung otomatis di panel rakitan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart drawer -->
+    <div class="drawer" id="cart-drawer" hidden>
+      <div class="drawer-backdrop" data-close-cart></div>
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
+        <header class="drawer-head">
+          <div>
+            <h2 class="drawer-title" id="cart-title">Rakitan Anda</h2>
+            <p class="drawer-sub" id="cart-sub">Belum ada komponen dipilih.</p>
+          </div>
+          <button type="button" class="icon-btn" id="cart-close" aria-label="Tutup rakitan">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="drawer-body">
+          <div class="cart-empty" id="cart-empty">
+            <p class="cart-empty-title">Rakitan masih kosong.</p>
+            <p class="cart-empty-note">Tambahkan prosesor, kartu grafis, atau komponen lain untuk melihat estimasi daya dan kebutuhan PSU.</p>
+            <button type="button" class="btn btn-ghost" id="cart-browse">Jelajahi koleksi</button>
+          </div>
+
+          <ul class="cart-list" id="cart-list" aria-label="Komponen dalam rakitan"></ul>
+
+          <section class="power-card" id="power-card" aria-labelledby="power-title" hidden>
+            <div class="power-head">
+              <h3 id="power-title" class="power-title">Estimasi daya rakitan</h3>
+              <span class="power-status" id="power-status">—</span>
+            </div>
+            <p class="power-value"><strong id="power-tdp">0 W</strong> <span>estimasi TDP komponen</span></p>
+            <div class="power-meter" aria-hidden="true"><span class="power-meter-fill" id="power-fill"></span></div>
+            <dl class="power-rows">
+              <div>
+                <dt>Rekomendasi PSU minimum</dt>
+                <dd id="power-rec">—</dd>
+              </div>
+              <div>
+                <dt>Kapasitas PSU di rakitan</dt>
+                <dd id="power-have">Belum ada PSU</dd>
+              </div>
+              <div>
+                <dt>Ruang cadangan (aman ≥25%)</dt>
+                <dd id="power-margin">—</dd>
+              </div>
+            </dl>
+            <p class="power-note" id="power-note"></p>
+          </section>
+        </div>
+
+        <footer class="drawer-foot" id="cart-footer">
+          <div class="cart-total-row">
+            <span>Subtotal</span>
+            <strong id="cart-subtotal">Rp 0</strong>
+          </div>
+          <p class="cart-foot-note">Simulasi pesanan — belum termasuk pajak dan pengiriman. Tim studio akan meninjau rakitan Anda.</p>
+          <button type="button" class="btn btn-primary btn-block" id="checkout-btn" disabled>Kirim simulasi pesanan</button>
+          <p class="checkout-message" id="checkout-message" role="status" hidden></p>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <noscript>
+      <p class="noscript">Halaman ini membutuhkan JavaScript untuk katalog dan bay inspeksi 3D.</p>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
