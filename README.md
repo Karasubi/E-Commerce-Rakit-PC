@@ -2,7 +2,9 @@
 
 Storefront komponen PC bergaya obsidian dark-luxury dengan **bay inspeksi 3D** bergaya menu modifikasi mesin: setiap komponen dapat diputar, dibongkar menjadi lapisan berlabel, dan dilihat tembus pandang (X-Ray) langsung di peramban.
 
-Sembilan komponen, delapan kategori, pencarian, filter, urutan, keranjang rakitan, estimasi TDP, rekomendasi PSU, dan checkout simulasi — semuanya berjalan lokal tanpa CDN dan tanpa backend.
+**Live demo:** https://rakit-core.vercel.app
+
+Sembilan komponen, delapan kategori, pencarian, filter, urutan, keranjang rakitan, estimasi TDP, rekomendasi PSU, dan checkout simulasi — semuanya berjalan di sisi peramban tanpa CDN dan tanpa backend.
 
 ## Tampilan
 
@@ -24,6 +26,25 @@ npm run preview    # menyajikan hasil build di http://localhost:4173
 ```
 
 Hasil `npm run build` bersifat mandiri: HTML, CSS Tailwind yang sudah dikompilasi, JavaScript (Three.js ikut dibundel), font WOFF2, dan favicon berada di `dist/`. Folder itu bisa dibuka lewat server statis apa pun tanpa koneksi internet.
+
+## Deploy ke Vercel
+
+Proyek sudah terpasang di Vercel (paket **Hobby / gratis**) dan dapat diakses di **https://rakit-core.vercel.app**.
+
+Konfigurasi ada di `vercel.json`: Vercel mendeteksi preset **Vite**, menjalankan `npm run build`, menyajikan `dist/`, memberi cache `immutable` selama 1 tahun untuk berkas ber-hash di `/assets/`, serta header keamanan dasar. Tidak ada environment variable, database, atau fungsi server yang dibutuhkan.
+
+Cara men-deploy ulang atau membuat proyek sendiri:
+
+1. **Lewat dasbor Vercel** — impor repositori `Karasubi/E-Commerce-Rakit-PC` di [vercel.com/new](https://vercel.com/new); pengaturan build terdeteksi otomatis dari `vercel.json`. Setiap push ke `main` akan otomatis ter-deploy setelah akun GitHub terhubung ke Vercel.
+2. **Lewat Vercel CLI** — dari folder proyek:
+
+   ```bash
+   npx vercel@latest login
+   npx vercel@latest link --yes --project rakit-core
+   npx vercel@latest deploy --prod
+   ```
+
+   Folder `.vercel/` dan `.env.local` yang dibuat CLI sudah masuk `.gitignore`.
 
 ## Fitur
 

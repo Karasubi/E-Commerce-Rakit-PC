@@ -25,3 +25,9 @@ Thumbs.db
 .agents/
 .impeccable/
 skills-lock.json
+
+# Vercel CLI local link
+.vercel/
+
+.vercel
+.env*
