@@ -1,6 +1,6 @@
 # rakit.core
 
-Storefront komponen PC bergaya obsidian dark-luxury dengan **bay inspeksi 3D** bergaya menu modifikasi mesin: setiap komponen dapat diputar, dibongkar menjadi lapisan berlabel, dan dilihat tembus pandang (X-Ray) langsung di peramban.
+Prototype Storefront komponen PC bergaya obsidian dark-luxury dengan **bay inspeksi 3D** bergaya menu modifikasi mesin: setiap komponen dapat diputar, dibongkar menjadi lapisan berlabel, dan dilihat tembus pandang (X-Ray) langsung di peramban.
 
 **Live demo:** https://rakit-core.vercel.app
 
