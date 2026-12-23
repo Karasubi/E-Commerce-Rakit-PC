@@ -99,9 +99,3 @@ src/lib/viewer.js           Viewer3D (bay interaktif) + renderThumbnails
 src/lib/fallback-svg.js     ilustrasi vektor cadangan
 src/lib/power.js            estimasi TDP + rekomendasi/keamanan PSU
 ```
-
-## Catatan data
-
-Nama produk, SKU, harga, TDP, deskripsi, dan spesifikasi dipertahankan dari draf HTML yang diberikan. Simulasi checkout tidak memproses pembayaran; jam konsultasi studio dan ketentuan garansi mengikuti teks draf.
-
-Lihat [DESIGN.md](DESIGN.md) untuk sistem visual dan token yang dipakai, dan [PRODUCT.md](PRODUCT.md) untuk ringkasan produk, pengguna, serta prinsip desainnya.
