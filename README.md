@@ -31,7 +31,7 @@ Hasil `npm run build` bersifat mandiri: HTML, CSS Tailwind yang sudah dikompilas
 
 Proyek sudah terpasang di Vercel (paket **Hobby / gratis**) dan dapat diakses di **https://rakit-core.vercel.app**.
 
-Konfigurasi ada di `vercel.json`: Vercel mendeteksi preset **Vite**, menjalankan `npm run build`, menyajikan `dist/`, memberi cache `immutable` selama 1 tahun untuk berkas ber-hash di `/assets/`, serta header keamanan dasar. Tidak ada environment variable, database, atau fungsi server yang dibutuhkan.
+Konfigurasi ada di `vercel.json`: Vercel mendeteksi preset **Vite**, menjalankan `npm run build`, menyajikan `dist/`, memberi cache `immutable` selama 1 tahun untuk berkas ber-hash di `/assets/`, serta header keamanan: **Content-Security-Policy** ketat (skrip, gaya, font, dan gambar hanya dari origin sendiri; `data:`/`blob:` diizinkan untuk thumbnail 3D), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, dan `Permissions-Policy` yang mematikan kamera, mikrofon, lokasi, pembayaran, serta USB. HSTS aktif otomatis dari Vercel. Tidak ada environment variable, database, atau fungsi server yang dibutuhkan, dan berkas di luar `dist/` (kode sumber, konfigurasi, `.env`) tidak pernah disajikan ke publik.
 
 Cara men-deploy ulang atau membuat proyek sendiri:
 
