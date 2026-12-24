@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Aturan Firestore untuk rakit.core.
+// - products : dibaca publik, hanya admin yang boleh menulis.
+// - users    : hanya pemilik yang boleh membaca/menulis; role tidak bisa diubah dari klien.
+// - builds   : hanya pemilik rakitan yang boleh membaca/menulis.
+// Admin ditetapkan lewat Firebase Console: users/{uid}.role = "admin".
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc(request.auth.uid).data.role == 'admin';
+    }
+
+    function validProduct(data) {
+      return data.keys().hasAll(['name', 'category', 'price', 'stock'])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 120
+        && data.category in ['cpu', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'cooling', 'case']
+        && data.price is number
+        && data.price >= 0
+        && data.stock is number
+        && data.stock >= 0
+        && data.stock <= 999999
+        && (!('specs' in data) || data.specs is list);
+    }
+
+    function validBuild(data) {
+      return data.uid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.items is map
+        && data.totalPrice is number
+        && data.totalPrice >= 0;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && validProduct(request.resource.data);
+      allow update: if isAdmin() && validProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get, list: if signedIn() && (request.auth.uid == userId || isAdmin());
+
+      // Pendaftaran mandiri hanya boleh membuat profil ber-role "user".
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'user'
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80;
+
+      // Pengguna boleh memperbarui profilnya sendiri tetapi tidak boleh mengubah role/email.
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email;
+
+      allow delete: if isAdmin();
+    }
+
+    match /builds/{buildId} {
+      allow list, get: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && validBuild(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && validBuild(request.resource.data);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Tolak semua akses lain secara eksplisit.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

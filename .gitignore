@@ -12,6 +12,7 @@ npm-debug.log*
 # Local environment / secrets (never commit)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 
@@ -28,6 +29,3 @@ skills-lock.json
 
 # Vercel CLI local link
 .vercel/
-
-.vercel
-.env*

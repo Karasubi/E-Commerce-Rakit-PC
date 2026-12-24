@@ -19,7 +19,7 @@ const FOV = 30;
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 
-function createStudioScene(renderer, env, { shadows = true, shadowSize = 1024 } = {}) {
+export function createStudioScene(renderer, env, { shadows = true, shadowSize = 1024 } = {}) {
   const scene = new THREE.Scene();
   scene.environment = env;
   scene.environmentIntensity = 0.82;
@@ -53,7 +53,7 @@ function createStudioScene(renderer, env, { shadows = true, shadowSize = 1024 } 
   return scene;
 }
 
-function makePlatform(radius) {
+export function makePlatform(radius) {
   const g = new THREE.Group();
   add(g, new THREE.CylinderGeometry(radius, radius * 1.015, 0.09, 96), body(0x15151a, { roughness: 0.52, metalness: 0.72, clearcoat: 0.25 }), [0, -0.045, 0]);
   add(g, new THREE.CylinderGeometry(radius * 0.93, radius * 0.93, 0.014, 96), matte(0x0c0c0f, { roughness: 0.64 }), [0, 0.005, 0]);
