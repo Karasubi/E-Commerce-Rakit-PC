@@ -1,5 +1,7 @@
 // Konfigurasi Firebase dibaca dari environment Vite (.env.local).
 // Tanpa kunci ini aplikasi berjalan dalam Mode Demo (localStorage).
+// VITE_FIREBASE_USE_EMULATOR=true mengarahkan Auth & Firestore ke Firebase
+// Emulator Suite di localhost (lihat README bagian "Emulator lokal").
 
 const env = import.meta.env || {};
 
@@ -12,8 +14,16 @@ export const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID || '',
 };
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId,
-);
+export const useFirebaseEmulators =
+  String(env.VITE_FIREBASE_USE_EMULATOR || '').trim().toLowerCase() === 'true';
+
+export const isFirebaseConfigured = useFirebaseEmulators
+  ? Boolean(firebaseConfig.projectId)
+  : Boolean(
+      firebaseConfig.apiKey &&
+        firebaseConfig.authDomain &&
+        firebaseConfig.projectId &&
+        firebaseConfig.appId,
+    );
 
 export const firebaseProjectId = firebaseConfig.projectId;

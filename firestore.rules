@@ -1,14 +1,33 @@
 rules_version = '2';
 
-// Aturan Firestore untuk rakit.core.
-// - products : dibaca publik, hanya admin yang boleh menulis.
-// - users    : hanya pemilik yang boleh membaca/menulis; role tidak bisa diubah dari klien.
-// - builds   : hanya pemilik rakitan yang boleh membaca/menulis.
-// Admin ditetapkan lewat Firebase Console: users/{uid}.role = "admin".
+// Aturan Firestore untuk rakit.core (paket Spark, tanpa Cloud Functions).
+//
+// Model data:
+// - products/{productId} : katalog komponen. Baca publik; tulis hanya admin.
+//   Field wajib: sku (harus sama dengan productId), name, brand, category,
+//   model, price, stock, tdp, brief, desc, updatedAt (ISO-8601), dan
+//   specs: list of map { label: string, value: string } (1–30 baris; Firestore
+//   tidak mendukung array bersarang, view memakai format tuple lewat adapter).
+//   Field teknis tambahan wajib per kategori (lihat validCategory()).
+// - users/{uid} : profil pengguna. Baca oleh pemilik & admin; dibuat pemilik
+//   saat pendaftaran dengan role "user"; role/email/createdAt tidak bisa
+//   diubah dari klien. Admin ditetapkan lewat Firebase Console
+//   (users/{uid}.role = "admin").
+// - builds/{buildId} : rakitan milik pengguna. Hanya pemilik yang boleh
+//   membaca/menulis; uid & createdAt tidak bisa diubah; updatedAt selalu naik.
+//
+// Semua jalur lain ditolak secara eksplisit di bagian bawah file.
 service cloud.firestore {
   match /databases/{database}/documents {
+    /* ------------------------------------------------------------------ */
+    /* Helper umum                                                         */
+    /* ------------------------------------------------------------------ */
     function signedIn() {
       return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
     }
 
     function userDoc(uid) {
@@ -16,73 +35,322 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && userDoc(request.auth.uid).data.role == 'admin';
+      // Bila dokumen users/{uid} belum ada, get() error dan evaluasi
+      // dianggap menolak — jadi tidak perlu exists() terpisah (hemat bacaan).
+      return signedIn() && userDoc(request.auth.uid).data.role == 'admin';
+    }
+
+    function strIn(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function numIn(value, minVal, maxVal) {
+      return value is number && value >= minVal && value <= maxVal;
+    }
+
+    function intIn(value, minVal, maxVal) {
+      return value is int && value >= minVal && value <= maxVal;
+    }
+
+    function isTimestamp(value) {
+      // Hasil new Date().toISOString(): 2026-12-24T12:34:56.789Z (24 karakter).
+      return value is string
+        && value.size() == 24
+        && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$');
+    }
+
+    function isProductId(value) {
+      return value is string
+        && value.size() >= 1
+        && value.size() <= 60
+        && value.matches('^[A-Za-z0-9._-]+$');
+    }
+
+    // Daftar pilihan (socketSupport / formFactors): 1–3 elemen dan SEMUA elemen
+    // harus salah satu nilai yang diizinkan (bukan hanya elemen pertama).
+    function validChoiceList(list, allowed) {
+      return list is list
+        && list.size() >= 1
+        && list.size() <= 3
+        && (
+          (list.size() == 1 && list[0] in allowed)
+          || (list.size() == 2 && list[0] in allowed && list[1] in allowed)
+          || (list.size() == 3 && list[0] in allowed && list[1] in allowed && list[2] in allowed)
+        );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Validasi products                                                   */
+    /* ------------------------------------------------------------------ */
+    function commonProductKeys() {
+      return [
+        'sku', 'name', 'brand', 'category', 'model', 'price', 'stock', 'tdp',
+        'brief', 'desc', 'specs', 'updatedAt'
+      ];
+    }
+
+    // Gabungan seluruh field teknis sah dari 8 kategori + field umum + updatedAt.
+    function allProductKeys() {
+      return [
+        'sku', 'name', 'brand', 'category', 'model', 'price', 'stock', 'tdp',
+        'brief', 'desc', 'specs', 'updatedAt',
+        'socket', 'cores', 'threads', 'baseClock', 'boostClock', 'igpu',
+        'multiScore', 'singleScore', 'fpsCap', 'formFactor', 'memType',
+        'chipset', 'dimmSlots', 'm2Slots', 'maxMemSpeed', 'wifi', 'ramType',
+        'capacityGB', 'modules', 'speedMTs', 'casLatency', 'vramGB',
+        'lengthMm', 'slotWidth', 'fps1080', 'fps1440', 'fps4k', 'renderScore',
+        'rayScore', 'aiScore', 'interfaceLabel', 'readMBs', 'writeMBs', 'tbw',
+        'wattage', 'efficiency', 'modular', 'coolerType', 'radiatorMm',
+        'heightMm', 'socketSupport', 'noiseDba', 'fanCount', 'formFactors',
+        'maxGpuLengthMm', 'maxCoolerHeightMm', 'maxRadiatorMm', 'airflow'
+      ];
+    }
+
+    function validProductBase(data) {
+      return data.keys().hasAll(commonProductKeys())
+        && data.keys().hasOnly(allProductKeys())
+        && isProductId(data.sku)
+        && strIn(data.name, 2, 120)
+        && strIn(data.brand, 1, 80)
+        && data.category in ['cpu', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'cooling', 'case']
+        && data.model in ['cpu', 'mobo', 'ram', 'gpu', 'ssd', 'psu', 'aio', 'air', 'case']
+        && intIn(data.price, 0, 1000000000)
+        && intIn(data.stock, 0, 99999)
+        && intIn(data.tdp, 0, 2000)
+        && strIn(data.brief, 1, 200)
+        && strIn(data.desc, 1, 2000)
+        // Firestore tidak mendukung array bersarang, sehingga di dokumen
+        // `specs` disimpan sebagai list of map { label, value }. Store
+        // mengubahnya bolak-balik dari format tuple [label, value] milik view.
+        // Rules hanya memeriksa baris pertama (batas bahasa rules); seluruh
+        // baris divalidasi store sebelum menulis.
+        && data.specs is list
+        && data.specs.size() >= 1
+        && data.specs.size() <= 30
+        && data.specs[0] is map
+        && data.specs[0].keys().hasOnly(['label', 'value'])
+        && data.specs[0].keys().hasAll(['label', 'value'])
+        && strIn(data.specs[0].label, 1, 80)
+        && strIn(data.specs[0].value, 1, 120)
+        && isTimestamp(data.updatedAt);
+    }
+
+    // Setiap validator kategori memeriksa `keys().size() == 12 + jumlah field
+    // kategori` (12 field umum). Digabung hasAll(field kategori) dan
+    // hasOnly(allProductKeys()) di validProductBase, ini memaksa key persis
+    // sesuai kategori — field kategori lain atau key asing otomatis ditolak.
+    function validCpu(d) {
+      return d.keys().hasAll(['socket', 'cores', 'threads', 'baseClock', 'boostClock', 'igpu', 'multiScore', 'singleScore', 'fpsCap'])
+        && d.keys().size() == 21
+        && d.socket in ['AM5', 'LGA1700', 'LGA1851']
+        && intIn(d.cores, 2, 128)
+        && intIn(d.threads, 2, 256)
+        && strIn(d.baseClock, 1, 40)
+        && strIn(d.boostClock, 1, 40)
+        && d.igpu is bool
+        && numIn(d.multiScore, 0, 100)
+        && numIn(d.singleScore, 0, 100)
+        && intIn(d.fpsCap, 30, 400);
+    }
+
+    function validMotherboard(d) {
+      return d.keys().hasAll(['socket', 'formFactor', 'memType', 'chipset', 'dimmSlots', 'm2Slots', 'maxMemSpeed', 'wifi'])
+        && d.keys().size() == 20
+        && d.socket in ['AM5', 'LGA1700', 'LGA1851']
+        && d.formFactor in ['ATX', 'mATX', 'ITX']
+        && d.memType in ['DDR4', 'DDR5']
+        && strIn(d.chipset, 1, 40)
+        && intIn(d.dimmSlots, 1, 8)
+        && intIn(d.m2Slots, 0, 8)
+        && intIn(d.maxMemSpeed, 1000, 14000)
+        && d.wifi is bool;
+    }
+
+    function validRam(d) {
+      return d.keys().hasAll(['ramType', 'capacityGB', 'modules', 'speedMTs', 'casLatency'])
+        && d.keys().size() == 17
+        && d.ramType in ['DDR4', 'DDR5']
+        && intIn(d.capacityGB, 1, 512)
+        && intIn(d.modules, 1, 8)
+        && intIn(d.speedMTs, 1000, 14000)
+        && intIn(d.casLatency, 1, 60);
+    }
+
+    function validGpu(d) {
+      return d.keys().hasAll(['vramGB', 'lengthMm', 'slotWidth', 'fps1080', 'fps1440', 'fps4k', 'renderScore', 'rayScore', 'aiScore'])
+        && d.keys().size() == 21
+        && intIn(d.vramGB, 1, 96)
+        && intIn(d.lengthMm, 100, 450)
+        && numIn(d.slotWidth, 1, 5)
+        && intIn(d.fps1080, 0, 600)
+        && intIn(d.fps1440, 0, 600)
+        && intIn(d.fps4k, 0, 600)
+        && numIn(d.renderScore, 0, 100)
+        && numIn(d.rayScore, 0, 100)
+        && numIn(d.aiScore, 0, 100);
+    }
+
+    function validStorage(d) {
+      return d.keys().hasAll(['capacityGB', 'interfaceLabel', 'readMBs', 'writeMBs', 'tbw'])
+        && d.keys().size() == 17
+        && intIn(d.capacityGB, 100, 16000)
+        && strIn(d.interfaceLabel, 1, 40)
+        && intIn(d.readMBs, 0, 30000)
+        && intIn(d.writeMBs, 0, 30000)
+        && intIn(d.tbw, 0, 10000);
+    }
+
+    function validPsu(d) {
+      return d.keys().hasAll(['wattage', 'efficiency', 'modular'])
+        && d.keys().size() == 15
+        && intIn(d.wattage, 100, 3000)
+        && d.efficiency in ['80+ White', '80+ Bronze', '80+ Gold', '80+ Platinum', '80+ Titanium']
+        && d.modular in ['Full-Modular', 'Semi-Modular', 'Non-Modular'];
+    }
+
+    function validCooling(d) {
+      return d.keys().hasAll(['coolerType', 'radiatorMm', 'heightMm', 'noiseDba', 'fanCount', 'socketSupport'])
+        && d.keys().size() == 18
+        && d.coolerType in ['aio', 'air']
+        && intIn(d.radiatorMm, 0, 480)
+        && intIn(d.heightMm, 0, 220)
+        && (d.coolerType == 'aio' ? d.heightMm == 0 : d.radiatorMm == 0)
+        && numIn(d.noiseDba, 10, 60)
+        && intIn(d.fanCount, 1, 6)
+        && validChoiceList(d.socketSupport, ['AM5', 'LGA1700', 'LGA1851']);
+    }
+
+    function validCase(d) {
+      return d.keys().hasAll(['formFactors', 'maxGpuLengthMm', 'maxCoolerHeightMm', 'maxRadiatorMm', 'airflow'])
+        && d.keys().size() == 17
+        && validChoiceList(d.formFactors, ['ATX', 'mATX', 'ITX'])
+        && intIn(d.maxGpuLengthMm, 100, 500)
+        && intIn(d.maxCoolerHeightMm, 40, 250)
+        && intIn(d.maxRadiatorMm, 0, 480)
+        && intIn(d.airflow, 0, 100);
+    }
+
+    function validCategory(d) {
+      return (d.category != 'cpu' || validCpu(d))
+        && (d.category != 'motherboard' || validMotherboard(d))
+        && (d.category != 'ram' || validRam(d))
+        && (d.category != 'gpu' || validGpu(d))
+        && (d.category != 'storage' || validStorage(d))
+        && (d.category != 'psu' || validPsu(d))
+        && (d.category != 'cooling' || validCooling(d))
+        && (d.category != 'case' || validCase(d));
     }
 
     function validProduct(data) {
-      return data.keys().hasAll(['name', 'category', 'price', 'stock'])
-        && data.name is string
-        && data.name.size() >= 2
-        && data.name.size() <= 120
-        && data.category in ['cpu', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'cooling', 'case']
-        && data.price is number
-        && data.price >= 0
-        && data.stock is number
-        && data.stock >= 0
-        && data.stock <= 999999
-        && (!('specs' in data) || data.specs is list);
+      return validProductBase(data) && validCategory(data);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Validasi users                                                      */
+    /* ------------------------------------------------------------------ */
+    function validUserCreate(data) {
+      return data.keys().hasAll(['displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.role == 'user'
+        && strIn(data.displayName, 1, 80)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && data.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Validasi builds                                                     */
+    /* ------------------------------------------------------------------ */
+    function validBuildItems(items) {
+      return items is map
+        && items.size() >= 1
+        && items.size() <= 8
+        && items.keys().hasOnly(['cpu', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'cooling', 'case'])
+        && (!('cpu' in items) || isProductId(items.cpu))
+        && (!('motherboard' in items) || isProductId(items.motherboard))
+        && (!('ram' in items) || isProductId(items.ram))
+        && (!('gpu' in items) || isProductId(items.gpu))
+        && (!('storage' in items) || isProductId(items.storage))
+        && (!('psu' in items) || isProductId(items.psu))
+        && (!('cooling' in items) || isProductId(items.cooling))
+        && (!('case' in items) || isProductId(items.case));
     }
 
     function validBuild(data) {
-      return data.uid == request.auth.uid
-        && data.name is string
-        && data.name.size() >= 2
-        && data.name.size() <= 80
-        && data.items is map
-        && data.totalPrice is number
-        && data.totalPrice >= 0;
+      return data.keys().hasAll(['uid', 'name', 'items', 'totalPrice', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'items', 'totalPrice', 'createdAt', 'updatedAt', 'orderedAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && strIn(data.name, 2, 80)
+        && validBuildItems(data.items)
+        && intIn(data.totalPrice, 0, 10000000000)
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt)
+        && (!('orderedAt' in data) || isTimestamp(data.orderedAt));
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Aturan koleksi                                                      */
+    /* ------------------------------------------------------------------ */
     match /products/{productId} {
       allow read: if true;
-      allow create: if isAdmin() && validProduct(request.resource.data);
-      allow update: if isAdmin() && validProduct(request.resource.data);
+
+      allow create: if isAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.sku == productId;
+
+      allow update: if isAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.sku == productId
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
+
       allow delete: if isAdmin();
     }
 
     match /users/{userId} {
-      allow get, list: if signedIn() && (request.auth.uid == userId || isAdmin());
+      // Dokumen tunggal boleh dibaca pemilik atau admin; daftar seluruh
+      // pengguna hanya untuk admin (pengguna biasa tidak perlu enumerasi).
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
 
-      // Pendaftaran mandiri hanya boleh membuat profil ber-role "user".
-      allow create: if signedIn()
-        && request.auth.uid == userId
-        && request.resource.data.role == 'user'
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 200
-        && request.resource.data.displayName is string
-        && request.resource.data.displayName.size() <= 80;
+      // Pendaftaran mandiri hanya boleh membuat profil sendiri ber-role "user".
+      allow create: if isOwner(userId) && validUserCreate(request.resource.data);
 
-      // Pengguna boleh memperbarui profilnya sendiri tetapi tidak boleh mengubah role/email.
-      allow update: if signedIn()
-        && request.auth.uid == userId
+      // Pengguna hanya boleh mengubah displayName & updatedAt pada profilnya.
+      // role, email, createdAt, dan field lain terkunci.
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt'])
         && request.resource.data.role == resource.data.role
-        && request.resource.data.email == resource.data.email;
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && strIn(request.resource.data.displayName, 1, 80)
+        && isTimestamp(request.resource.data.updatedAt)
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
 
       allow delete: if isAdmin();
     }
 
     match /builds/{buildId} {
-      allow list, get: if signedIn() && resource.data.uid == request.auth.uid;
-      allow create: if signedIn() && validBuild(request.resource.data);
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+
+      allow create: if signedIn()
+        && validBuild(request.resource.data)
+        && request.resource.data.createdAt == request.resource.data.updatedAt;
+
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
-        && validBuild(request.resource.data);
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validBuild(request.resource.data)
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
+
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
-    // Tolak semua akses lain secara eksplisit.
+    // Tolak semua akses lain secara eksplisit (termasuk subkoleksi tak dikenal).
     match /{document=**} {
       allow read, write: if false;
     }

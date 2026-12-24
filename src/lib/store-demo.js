@@ -1,8 +1,16 @@
 // Mode Demo — backend tiruan berbasis localStorage agar seluruh alur
 // (daftar, masuk, admin, stok, simpan rakitan) bisa dicoba tanpa Firebase.
 // Saat kunci VITE_FIREBASE_* diisi, aplikasi otomatis memakai Firestore + Auth.
+// Validasi & semantik operasi dijaga setara dengan store-firebase.js.
 
 import { SEED_PRODUCTS } from '../data/products.js';
+import {
+  validateBuildFields,
+  validateEmail,
+  validateProductPayload,
+  validateSignInInput,
+  validateSignUpInput,
+} from './store-validation.js';
 
 const KEYS = {
   users: 'rakit.core.demo.v3.users',
@@ -125,6 +133,22 @@ export async function createDemoStore() {
   const persistProducts = () => write(KEYS.products, products);
   const persistBuilds = () => write(KEYS.builds, builds);
 
+  const assertOwnUid = (uid) => {
+    if (!currentUid || uid !== currentUid) {
+      throw fail('permission-denied', 'Akses rakitan ditolak: hanya pemilik akun yang diizinkan.');
+    }
+  };
+
+  const prepareProduct = (item) => {
+    const { id: rawId, ...rest } = structuredClone(item || {});
+    const id = String(rawId || rest.sku || '').trim();
+    const payload = validateProductPayload({ ...rest, updatedAt: new Date().toISOString() });
+    if (!id || payload.sku !== id) {
+      throw fail('invalid-argument', 'SKU komponen harus sama dengan ID dokumen.');
+    }
+    return { id, payload };
+  };
+
   return {
     mode: 'demo',
     projectId: null,
@@ -137,20 +161,16 @@ export async function createDemoStore() {
     },
 
     async signUp({ name, email, password }) {
-      const cleanEmail = String(email || '').trim().toLowerCase();
-      const cleanName = String(name || '').trim();
-      if (!cleanName) throw fail('auth/invalid-name', 'Nama belum diisi.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw fail('auth/invalid-email', 'Format email tidak valid.');
-      if (String(password || '').length < 6) throw fail('auth/weak-password', 'Kata sandi minimal 6 karakter.');
-      if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+      const input = validateSignUpInput({ name, email, password });
+      if (users.some((u) => u.email.toLowerCase() === input.email)) {
         throw fail('auth/email-already-in-use', 'Email sudah terdaftar.');
       }
       const user = {
         uid: `demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-        name: cleanName,
-        email: cleanEmail,
+        name: input.name,
+        email: input.email,
         role: 'user',
-        pass: await hashPassword(password),
+        pass: await hashPassword(input.password),
         createdAt: new Date().toISOString(),
       };
       users.push(user);
@@ -162,9 +182,9 @@ export async function createDemoStore() {
     },
 
     async signIn(email, password) {
-      const cleanEmail = String(email || '').trim().toLowerCase();
-      const hash = await hashPassword(password);
-      const user = users.find((u) => u.email.toLowerCase() === cleanEmail && u.pass === hash);
+      const input = validateSignInInput(email, password);
+      const hash = await hashPassword(input.password);
+      const user = users.find((u) => u.email.toLowerCase() === input.email && u.pass === hash);
       if (!user) throw fail('auth/invalid-credential', 'Email atau kata sandi tidak cocok.');
       currentUid = user.uid;
       write(KEYS.session, currentUid);
@@ -182,13 +202,20 @@ export async function createDemoStore() {
       emit();
     },
 
+    async requestPasswordReset(email) {
+      validateEmail(email);
+      // Mode Demo tidak dapat mengirim email sungguhan.
+      return { simulated: true };
+    },
+
     async listProducts() {
       return structuredClone(products);
     },
 
     async saveProduct(product) {
-      const idx = products.findIndex((p) => p.id === product.id);
-      const next = structuredClone(product);
+      const { id, payload } = prepareProduct(product);
+      const next = { ...payload, id };
+      const idx = products.findIndex((p) => p.id === id);
       if (idx >= 0) products[idx] = next;
       else products.push(next);
       persistProducts();
@@ -201,14 +228,17 @@ export async function createDemoStore() {
     },
 
     async importProducts(items) {
+      if (!Array.isArray(items) || !items.length) return 0;
+      const prepared = items.map(prepareProduct);
       const map = new Map(products.map((p) => [p.id, p]));
-      for (const item of items) map.set(item.id, structuredClone(item));
+      for (const { id, payload } of prepared) map.set(id, { ...payload, id });
       products = [...map.values()];
       persistProducts();
-      return items.length;
+      return prepared.length;
     },
 
     async listBuilds(uid) {
+      assertOwnUid(uid);
       return structuredClone(
         builds
           .filter((b) => b.uid === uid)
@@ -217,16 +247,22 @@ export async function createDemoStore() {
     },
 
     async saveBuild(uid, build) {
+      assertOwnUid(uid);
+      const fields = validateBuildFields(build);
       const now = new Date().toISOString();
-      const idx = build.id ? builds.findIndex((b) => b.id === build.id && b.uid === uid) : -1;
-      if (idx >= 0) {
-        builds[idx] = { ...builds[idx], ...build, uid, updatedAt: now };
+      if (build.id) {
+        const idx = builds.findIndex((b) => b.id === build.id);
+        if (idx < 0) throw fail('not-found', 'Rakitan tidak ditemukan.');
+        if (builds[idx].uid !== uid) {
+          throw fail('permission-denied', 'Akses rakitan ditolak: hanya pemilik akun yang diizinkan.');
+        }
+        builds[idx] = { ...builds[idx], ...fields, uid, updatedAt: now };
         persistBuilds();
         return structuredClone(builds[idx]);
       }
       const next = {
         id: `build-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-        ...build,
+        ...fields,
         uid,
         createdAt: now,
         updatedAt: now,
@@ -237,7 +273,12 @@ export async function createDemoStore() {
     },
 
     async deleteBuild(id) {
-      builds = builds.filter((b) => b.id !== id);
+      const idx = builds.findIndex((b) => b.id === id);
+      if (idx < 0) throw fail('not-found', 'Rakitan tidak ditemukan.');
+      if (!currentUid || builds[idx].uid !== currentUid) {
+        throw fail('permission-denied', 'Akses rakitan ditolak: hanya pemilik akun yang diizinkan.');
+      }
+      builds.splice(idx, 1);
       persistBuilds();
     },
   };

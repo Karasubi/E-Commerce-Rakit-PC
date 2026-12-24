@@ -689,8 +689,8 @@ export function createAdminView(ctx) {
     const brand = str('brand') || 'rakit.core';
     const priceRaw = str('price');
     const price = Number(priceRaw);
-    if (priceRaw === '' || !Number.isFinite(price) || price < 0 || !Number.isInteger(price)) {
-      throw new FieldError('price', 'Harga harus berupa angka bulat rupiah ≥ 0.');
+    if (priceRaw === '' || !Number.isFinite(price) || price < 0 || price > 1000000000 || !Number.isInteger(price)) {
+      throw new FieldError('price', 'Harga harus berupa angka bulat rupiah 0–1.000.000.000.');
     }
     const stockRaw = str('stock');
     const stock = Number(stockRaw);
@@ -700,6 +700,10 @@ export function createAdminView(ctx) {
 
     const tech = {};
     for (const f of TECH_FIELDS[category] || []) {
+      // Field bersyarat (mis. radiatorMm hanya untuk AIO, heightMm hanya untuk
+      // pendingin udara) disembunyikan; jangan paksa diisi. Nilai yang tidak
+      // berlaku dinormalisasi ke 0 di bawah.
+      if (f.when && f.when !== tech.coolerType) continue;
       if (f.type === 'check') {
         tech[f.key] = Boolean(form.elements[f.key]?.checked);
       } else if (f.type === 'checks') {

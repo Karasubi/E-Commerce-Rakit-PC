@@ -8,16 +8,31 @@ import { navigate, replaceQuery, safeNext } from '../router.js';
 
 const AUTH_ERRORS = {
   'auth/invalid-email': 'Format email tidak valid.',
-  'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk.',
+  'auth/missing-email': 'Email belum diisi.',
+  'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
+  'auth/credential-already-in-use': 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
   'auth/weak-password': 'Kata sandi terlalu lemah — gunakan minimal 6 karakter.',
   'auth/invalid-credential': 'Email atau kata sandi tidak cocok.',
+  'auth/invalid-login-credentials': 'Email atau kata sandi tidak cocok.',
   'auth/wrong-password': 'Email atau kata sandi tidak cocok.',
-  'auth/user-not-found': 'Akun dengan email ini belum terdaftar.',
-  'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.',
-  'auth/network-request-failed': 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+  'auth/missing-password': 'Kata sandi belum diisi.',
+  'auth/invalid-password': 'Email atau kata sandi tidak cocok.',
+  'auth/user-not-found': 'Email atau kata sandi tidak cocok.',
+  'auth/user-disabled': 'Akun ini sedang dinonaktifkan. Hubungi admin studio untuk bantuan.',
+  'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
+  'auth/quota-exceeded': 'Terlalu banyak permintaan dalam waktu singkat. Coba lagi beberapa saat lagi.',
+  'auth/network-request-failed': 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.',
+  'auth/timeout': 'Server terlalu lama merespons. Periksa koneksi internet Anda lalu coba lagi.',
+  'auth/internal-error': 'Terjadi kesalahan pada layanan autentikasi. Coba lagi beberapa saat lagi.',
   'auth/operation-not-allowed': 'Login email/kata sandi belum diaktifkan di Firebase Console (Authentication → Sign-in method).',
-  'auth/invalid-name': 'Nama belum diisi.',
+  'auth/invalid-name': 'Nama harus 2–80 karakter.',
   'permission-denied': 'Akses ditolak oleh aturan Firestore. Periksa firestore.rules.',
+  'unavailable': 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.',
+  'firestore/timeout': 'Server terlalu lama merespons. Periksa koneksi internet Anda lalu coba lagi.',
+  'deadline-exceeded': 'Server terlalu lama merespons. Periksa koneksi internet Anda lalu coba lagi.',
+  'unauthenticated': 'Sesi Anda berakhir. Silakan masuk kembali.',
+  'resource-exhausted': 'Kuota Firestore hari ini sedang penuh atau terlalu banyak permintaan. Coba lagi nanti.',
+  'not-found': 'Data tidak ditemukan di Firestore.',
 };
 
 export function authErrorMessage(error) {
@@ -26,8 +41,14 @@ export function authErrorMessage(error) {
   if (code === 'auth/configuration-not-found') return AUTH_ERRORS['auth/operation-not-allowed'];
   const message = String(error?.message || '');
   if (/permission|insufficient/i.test(message) || /permission/i.test(code)) return AUTH_ERRORS['permission-denied'];
-  if (/network|offline|failed to fetch/i.test(message)) return AUTH_ERRORS['auth/network-request-failed'];
-  return message || 'Terjadi kesalahan. Silakan coba lagi.';
+  if (/network|offline|failed to fetch/i.test(message) || /network/i.test(code)) return AUTH_ERRORS['auth/network-request-failed'];
+  if (/timeout|timed out|waktu habis/i.test(message) || /timeout/i.test(code)) return AUTH_ERRORS['auth/timeout'];
+  if (/quota|resource-exhausted/i.test(message) || /quota|resource-exhausted/i.test(code)) return AUTH_ERRORS['resource-exhausted'];
+  if (/already.*(in use|registered)|email-already/i.test(message)) return AUTH_ERRORS['auth/email-already-in-use'];
+  if (/wrong-password|invalid-credential|invalid-login/i.test(message)) return AUTH_ERRORS['auth/invalid-credential'];
+  if (/too-many-requests|rate limit/i.test(message)) return AUTH_ERRORS['auth/too-many-requests'];
+  if (/disabled/i.test(message)) return AUTH_ERRORS['auth/user-disabled'];
+  return 'Terjadi kesalahan. Silakan coba lagi.';
 }
 
 export function createAuthView(ctx) {
@@ -40,30 +61,41 @@ export function createAuthView(ctx) {
 
   function syncUi() {
     const isDaftar = mode === 'daftar';
+    const isLupa = mode === 'lupa';
     root.querySelectorAll('[data-auth-tab]').forEach((tab) => {
       const on = tab.dataset.authTab === mode;
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
+      tab.tabIndex = tab.dataset.authTab === (isLupa ? 'masuk' : mode) ? 0 : -1;
     });
     root.querySelectorAll('[data-only="daftar"]').forEach((field) => {
       field.hidden = !isDaftar;
+    });
+    root.querySelectorAll('[data-hide-on-lupa]').forEach((field) => {
+      field.hidden = isLupa;
     });
     const name = $('auth-name');
     if (name) name.required = isDaftar;
     const confirm = $('auth-confirm');
     if (confirm) confirm.required = isDaftar;
-    $('auth-submit').innerHTML = isDaftar ? `Buat akun & mulai merakit ${ICONS.arrowRight}` : `Masuk ke akun ${ICONS.arrowRight}`;
-    $('auth-title-form').textContent = isDaftar ? 'Buat akun baru' : 'Selamat datang kembali';
-    $('auth-sub-form').textContent = isDaftar
-      ? 'Daftar gratis — rakitan dan preferensi Anda langsung tersimpan di akun.'
-      : 'Masuk untuk melanjutkan rakitan Anda di Builder 3D.';
+    const password = $('auth-password');
+    if (password) password.required = !isLupa;
+    const forgotRow = $('auth-forgot-row');
+    if (forgotRow) forgotRow.hidden = mode !== 'masuk';
+    if (isLupa) $('auth-submit').innerHTML = `Kirim tautan reset ${ICONS.arrowRight}`;
+    else $('auth-submit').innerHTML = isDaftar ? `Buat akun & mulai merakit ${ICONS.arrowRight}` : `Masuk ke akun ${ICONS.arrowRight}`;
+    $('auth-title-form').textContent = isLupa ? 'Pulihkan kata sandi' : isDaftar ? 'Buat akun baru' : 'Selamat datang kembali';
+    $('auth-sub-form').textContent = isLupa
+      ? 'Masukkan email akun Anda — kami kirimkan tautan untuk mengatur ulang kata sandi.'
+      : isDaftar
+        ? 'Daftar gratis — rakitan dan preferensi Anda langsung tersimpan di akun.'
+        : 'Masuk untuk melanjutkan rakitan Anda di Builder 3D.';
     const foot = $('auth-switch-text');
     const switchBtn = $('auth-switch');
-    foot.textContent = isDaftar ? 'Sudah punya akun?' : 'Belum punya akun?';
-    switchBtn.textContent = isDaftar ? 'Masuk di sini' : 'Daftar gratis';
+    foot.textContent = isLupa ? 'Ingat kata sandi Anda?' : isDaftar ? 'Sudah punya akun?' : 'Belum punya akun?';
+    switchBtn.textContent = isLupa ? 'Kembali masuk' : isDaftar ? 'Masuk di sini' : 'Daftar gratis';
     const params = new URLSearchParams();
-    if (isDaftar) params.set('mode', 'daftar');
+    if (isDaftar || isLupa) params.set('mode', mode);
     if (next && next !== '/rakit') params.set('next', next);
     replaceQuery('/masuk', params);
   }
@@ -72,6 +104,7 @@ export function createAuthView(ctx) {
     if (mode === nextMode) return;
     mode = nextMode;
     setError('');
+    setStatus('');
     syncUi();
     if (focus) {
       (mode === 'daftar' ? $('auth-name') : $('auth-email'))?.focus({ preventScroll: true });
@@ -80,6 +113,13 @@ export function createAuthView(ctx) {
 
   function setError(message) {
     const el = $('auth-error');
+    if (!el) return;
+    el.hidden = !message;
+    el.textContent = message || '';
+  }
+
+  function setStatus(message) {
+    const el = $('auth-status');
     if (!el) return;
     el.hidden = !message;
     el.textContent = message || '';
@@ -105,13 +145,38 @@ export function createAuthView(ctx) {
     event.preventDefault();
     if (busy) return;
     setError('');
+    setStatus('');
     const name = $('auth-name').value.trim();
     const email = $('auth-email').value.trim();
     const password = $('auth-password').value;
     const confirm = $('auth-confirm').value;
 
-    if (mode === 'daftar' && name.length < 2) return setError('Nama minimal 2 karakter.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('Masukkan alamat email yang valid.');
+
+    if (mode === 'lupa') {
+      setBusy(true);
+      try {
+        const result = await ctx.store.requestPasswordReset(email);
+        setBusy(false);
+        if (result?.simulated) {
+          setStatus('Mode Demo tidak mengirim email sungguhan. Gunakan salah satu akun demo di bawah, atau daftar dengan email baru.');
+        } else {
+          setStatus('Jika email tersebut terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. Periksa kotak masuk dan folder spam.');
+        }
+      } catch (error) {
+        if (error?.code === 'auth/user-not-found') {
+          // Jangan bocorkan apakah email terdaftar atau tidak.
+          setBusy(false);
+          setStatus('Jika email tersebut terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. Periksa kotak masuk dan folder spam.');
+          return;
+        }
+        setError(authErrorMessage(error));
+        setBusy(false);
+      }
+      return;
+    }
+
+    if (mode === 'daftar' && name.length < 2) return setError('Nama minimal 2 karakter.');
     if (password.length < 6) return setError('Kata sandi minimal 6 karakter.');
     if (mode === 'daftar' && password !== confirm) return setError('Konfirmasi kata sandi belum sama.');
 
@@ -219,7 +284,7 @@ export function createAuthView(ctx) {
                 <label for="auth-email">Email</label>
                 <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" inputmode="email" autocapitalize="off" spellcheck="false" required />
               </div>
-              <div class="field">
+              <div class="field" data-hide-on-lupa>
                 <label for="auth-password">Kata sandi</label>
                 <div class="input-wrap">
                   <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" minlength="6" required />
@@ -231,9 +296,11 @@ export function createAuthView(ctx) {
                 <input id="auth-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi" minlength="6" />
               </div>
               <p class="form-error" id="auth-error" role="alert" hidden></p>
+              <p class="field-hint" id="auth-status" role="status" hidden></p>
               <button type="submit" class="btn btn-primary btn-block auth-submit" id="auth-submit">Masuk ke akun ${ICONS.arrowRight}</button>
             </form>
             <p class="auth-switch"><span id="auth-switch-text">Belum punya akun?</span> <button type="button" class="link-btn" id="auth-switch">Daftar gratis</button></p>
+            <p class="auth-switch" id="auth-forgot-row"><button type="button" class="link-btn" id="auth-forgot">Lupa kata sandi?</button></p>
             ${demoPanel()}
             <p class="auth-back"><a href="/" data-nav>${ICONS.arrowLeft} Kembali ke beranda</a></p>
           </section>
@@ -266,7 +333,12 @@ export function createAuthView(ctx) {
       });
     });
 
-    $('auth-switch').addEventListener('click', () => setMode(mode === 'daftar' ? 'masuk' : 'daftar'));
+    $('auth-switch').addEventListener('click', () => {
+      if (mode === 'lupa') setMode('masuk');
+      else setMode(mode === 'daftar' ? 'masuk' : 'daftar');
+    });
+
+    $('auth-forgot')?.addEventListener('click', () => setMode('lupa'));
 
     $('auth-form').addEventListener('submit', handleSubmit);
 
@@ -292,7 +364,8 @@ export function createAuthView(ctx) {
 
   function render(container, { query } = {}) {
     root = container;
-    mode = query?.get('mode') === 'daftar' ? 'daftar' : 'masuk';
+    const queryMode = query?.get('mode');
+    mode = queryMode === 'daftar' ? 'daftar' : queryMode === 'lupa' ? 'lupa' : 'masuk';
     next = safeNext(query?.get('next'), '/rakit');
     root.innerHTML = template();
     bind();
