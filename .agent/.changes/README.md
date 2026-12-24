@@ -7,7 +7,7 @@ Setiap anggota tim yang **mengerjakan apa pun** (kode, desain, riset, review, uj
 | Nama | File | Peran |
 | --- | --- | --- |
 | Theo | [`theo.md`](theo.md) | Tech Lead, Integrator & QA |
-| Steve (Karasu) | [`steve.md`](steve.md) | Product Analyst & Design Reviewer |
+| Steve | [`steve.md`](steve.md) | Product Analyst & Design Reviewer |
 | Syafa | `syafa.md` | Backend Engineer (Firebase) |
 | Dirgie | `dirgie.md` | Frontend Engineer / UI Implementer |
 | Friska | `friska.md` | UI/UX Designer (Canva) |

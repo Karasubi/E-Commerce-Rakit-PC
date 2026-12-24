@@ -1,4 +1,4 @@
-# Spesifikasi Fitur & Backlog — Steve (Karasu)
+# Spesifikasi Fitur & Backlog — Steve
 
 Folder ini tempat **Steve** menulis spesifikasi fitur dan hasil riset produk sebelum dikerjakan tim. Satu fitur = satu file Markdown, mis. `01-tautan-berbagi-rakitan.md`.
 

@@ -22,7 +22,7 @@ Membangun **web PC Builder yang sempurna**:
 | **Dirgie** | Frontend Engineer / UI Implementer | Mengubah desain Friska menjadi CSS & markup yang ringan, responsif, aksesibel | Redesign halaman di `src/style.css`, `src/app.css`, markup di `src/views/*`, `src/ui/*` |
 | **Syafa** | Backend Engineer (Firebase) | Auth, Firestore, security rules, indexes, store Firebase & Demo | `src/lib/store-*.js`, `firestore.rules`, `firestore.indexes.json`, panduan backend |
 | **Theo** | Tech Lead, Integrator & QA | Merapikan pekerjaan Syafa, review & merge PR, integrasi, QA akhir, rilis | Kode bersih & konsisten, build rilis, deploy Hosting/Vercel, dokumentasi |
-| **Steve (Karasu)** | Product Analyst & Design Reviewer | Riset fitur, prioritas backlog, acceptance criteria, review desain & UX | Daftar fitur tervalidasi, issue/review, laporan QA |
+| **Steve** | Product Analyst & Design Reviewer | Riset fitur, prioritas backlog, acceptance criteria, review desain & UX | Daftar fitur tervalidasi, issue/review, laporan QA |
 
 Setiap orang memegang **±20% porsi kerja**. Pembagian di atas saling melengkapi: **Friska + Dirgie** menggarap pengalaman visual, **Syafa + Theo** menggarap backend & integrasi, **Steve** menjaga arah produk dan kualitas desain.
 
@@ -105,7 +105,7 @@ Setiap orang memegang **±20% porsi kerja**. Pembagian di atas saling melengkapi
 
 **Definisi selesai:** `main` hijau, seluruh alur lulus QA, situs produksi terverifikasi di Firebase Hosting dan Vercel, dokumentasi akurat.
 
-### Steve (Karasu) — Product Analyst & Design Reviewer
+### Steve — Product Analyst & Design Reviewer
 
 **Tugas inti**
 
@@ -240,7 +240,7 @@ E-Commerce-Rakit-PC/
 ├─ task/
 │  ├─ README.md                   indeks & aturan lembar tugas
 │  ├─ tasktheo.md                 lembar tugas Theo
-│  ├─ tasksteve.md                lembar tugas Steve (Karasu)
+│  ├─ tasksteve.md                lembar tugas Steve
 │  ├─ tasksyafa.md                lembar tugas Syafa
 │  ├─ taskdirgie.md               lembar tugas Dirgie
 │  └─ taskfriska.md               lembar tugas Friska
@@ -285,7 +285,7 @@ Setiap orang yang **mengerjakan apa pun** — menulis kode, membuat mockup Canva
 | Nama | File |
 | --- | --- |
 | Theo | `.agent/.changes/theo.md` (sudah ada, jadi contoh format) |
-| Steve (Karasu) | `.agent/.changes/steve.md` |
+| Steve | `.agent/.changes/steve.md` |
 | Syafa | `.agent/.changes/syafa.md` |
 | Dirgie | `.agent/.changes/dirgie.md` |
 | Friska | `.agent/.changes/friska.md` |
@@ -474,4 +474,4 @@ Diusulkan Steve, diprioritaskan bersama; semuanya harus lolos batasan bagian 5.
 | Backend | **Syafa** | Firebase, Firestore rules, Auth, env, data katalog |
 | Frontend/UI | **Dirgie** | CSS, tampilan, responsif, aksesibilitas, implementasi mockup |
 | Desain | **Friska** | Palet, tipografi, mockup Canva, handoff visual |
-| Produk & QA | **Steve (Karasu)** | Backlog, acceptance criteria, review desain, uji fitur |
+| Produk & QA | **Steve** | Backlog, acceptance criteria, review desain, uji fitur |

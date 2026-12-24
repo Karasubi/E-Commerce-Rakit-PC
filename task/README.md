@@ -5,7 +5,7 @@ Folder ini berisi **lembar tugas pribadi** untuk setiap anggota tim. Bacalah fil
 | Nama | Peran | File tugas | Catatan perubahan |
 | --- | --- | --- | --- |
 | **Theo** | Tech Lead, Integrator & QA | [`tasktheo.md`](tasktheo.md) | [`.agent/.changes/theo.md`](../.agent/.changes/theo.md) |
-| **Steve (Karasu)** | Product Analyst & Design Reviewer | [`tasksteve.md`](tasksteve.md) | `.agent/.changes/steve.md` |
+| **Steve** | Product Analyst & Design Reviewer | [`tasksteve.md`](tasksteve.md) | `.agent/.changes/steve.md` |
 | **Syafa** | Backend Engineer (Firebase) | [`tasksyafa.md`](tasksyafa.md) | `.agent/.changes/syafa.md` |
 | **Dirgie** | Frontend Engineer / UI Implementer | [`taskdirgie.md`](taskdirgie.md) | `.agent/.changes/dirgie.md` |
 | **Friska** | UI/UX Designer (Canva) | [`taskfriska.md`](taskfriska.md) | `.agent/.changes/friska.md` |

@@ -1,9 +1,18 @@
-# Catatan Perubahan — Steve (Karasu)
+# Catatan Perubahan — Steve
 
 **Peran:** Product Analyst & Design Reviewer
 **Mulai:** 2026-12-24
 
 ---
+
+## 2026-12-24 — Penyeragaman nama Steve di dokumen tim
+
+- **Peran/fokus:** Product Analyst & Design Reviewer — dokumentasi tim
+- **Jenis:** dokumentasi
+- **Branch/PR:** `main`
+- **File yang disentuh:** `PEMBAGIAN-TUGAS.md`, `README.md`, `task/README.md`, `task/tasksteve.md`, `docs/features/README.md`, `.agent/.changes/README.md`, `.agent/.changes/theo.md`, `.agent/.changes/steve.md`
+- **Ringkasan:** Mengganti semua penyebutan "Steve (Karasu)" menjadi "Steve" di dokumen tim, lembar tugas, dan catatan perubahan agar konsisten; nama akun/repositori GitHub `Karasubi` tidak diubah.
+- **Cara verifikasi:** `git grep "Karasu"` hanya menyisakan nama akun/repositori GitHub (`Karasubi/E-Commerce-Rakit-PC` dan `github.com/Karasubi`).
 
 ## 2026-12-24 — Sinkronisasi kode terbaru dari GitHub + auto-deploy Vercel
 

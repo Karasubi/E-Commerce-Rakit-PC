@@ -38,7 +38,7 @@
 
 ### Dokumentasi & struktur repo
 - `README.md` diperbarui: alur, fitur, Mode Demo, setup Firebase, keamanan Firestore, deploy Hosting/Vercel, aksesibilitas, aset, struktur proyek, tautan ke pembagian tugas.
-- `PEMBAGIAN-TUGAS.md`: peran 5 orang (Theo, Steve/Karasu, Syafa, Dirgie, Friska), jobdesk, rencana 4 sprint, requirement gratis Firebase Spark + Vercel Hobby, standar kualitas, tutorial Git push/pull.
+- `PEMBAGIAN-TUGAS.md`: peran 5 orang (Theo, Steve, Syafa, Dirgie, Friska), jobdesk, rencana 4 sprint, requirement gratis Firebase Spark + Vercel Hobby, standar kualitas, tutorial Git push/pull.
 - `DESIGN.md` & `PRODUCT.md` dipindah ke `docs/`; ditambah `docs/design/README.md` (template handoff desain Friska → Dirgie) dan `docs/features/README.md` (template spesifikasi fitur Steve).
 - Folder `task/`: `tasktheo.md`, `tasksteve.md`, `tasksyafa.md`, `taskdirgie.md`, `taskfriska.md` — lembar tugas masing-masing anggota.
 - `.agent/.changes/`: aturan + catatan perubahan tim (`theo.md` ini).

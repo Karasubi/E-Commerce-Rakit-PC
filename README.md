@@ -9,7 +9,7 @@ Seluruh backend memakai **Firebase saja** (Authentication, Cloud Firestore, Host
 | Nama | Peran | Lembar tugas |
 | --- | --- | --- |
 | **Theo** | Tech Lead, Integrator & QA | [`task/tasktheo.md`](task/tasktheo.md) |
-| **Steve (Karasu)** | Product Analyst & Design Reviewer | [`task/tasksteve.md`](task/tasksteve.md) |
+| **Steve** | Product Analyst & Design Reviewer | [`task/tasksteve.md`](task/tasksteve.md) |
 | **Syafa** | Backend Engineer (Firebase) | [`task/tasksyafa.md`](task/tasksyafa.md) |
 | **Dirgie** | Frontend Engineer / UI Implementer | [`task/taskdirgie.md`](task/taskdirgie.md) |
 | **Friska** | UI/UX Designer (Canva) | [`task/taskfriska.md`](task/taskfriska.md) |

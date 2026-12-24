@@ -1,4 +1,4 @@
-# Task — Steve (Karasu)
+# Task — Steve
 
 **Peran:** Product Analyst & Design Reviewer (±20% porsi)
 **Fokus:** riset fitur & pengguna, backlog berprioritas, acceptance criteria, review desain Friska, review implementasi Dirgie, uji eksploratif, UAT.
