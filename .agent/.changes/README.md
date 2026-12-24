@@ -7,12 +7,12 @@ Setiap anggota tim yang **mengerjakan apa pun** (kode, desain, riset, review, uj
 | Nama | File | Peran |
 | --- | --- | --- |
 | Theo | [`theo.md`](theo.md) | Tech Lead, Integrator & QA |
-| Steve (Karasu) | `steve.md` | Product Analyst & Design Reviewer |
+| Steve (Karasu) | [`steve.md`](steve.md) | Product Analyst & Design Reviewer |
 | Syafa | `syafa.md` | Backend Engineer (Firebase) |
 | Dirgie | `dirgie.md` | Frontend Engineer / UI Implementer |
 | Friska | `friska.md` | UI/UX Designer (Canva) |
 
-> Belum ada file untukmu? **Buat sendiri** dengan nama di atas (huruf kecil semua), lalu isi pakai format di bawah. Contoh yang sudah terisi: [`theo.md`](theo.md).
+> Belum ada file untukmu? **Buat sendiri** dengan nama di atas (huruf kecil semua), lalu isi pakai format di bawah. Contoh yang sudah terisi: [`theo.md`](theo.md) dan [`steve.md`](steve.md) (format lengkap dengan subbagian).
 
 ## Kapan harus mengisi?
 
