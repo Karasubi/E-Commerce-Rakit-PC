@@ -1,0 +1,42 @@
+name: Deploy production to Vercel
+
+# Setiap push ke main otomatis membangun dan men-deploy ulang situs produksi
+# di Vercel. Autentikasi memakai OIDC GitHub → Vercel (tanpa token rahasia):
+# kebijakan `github-actions-deploy-main` di tim Vercel hanya mengizinkan repo,
+# branch main, dan perintah `deploy` pada proyek rakit-core.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Authenticate Vercel CLI (GitHub OIDC)
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          policy: pol_a809064d-ff3a-4054-bceb-1f72e86f1963
+
+      - name: Deploy to Vercel (production)
+        run: npx --yes vercel@latest deploy --prod --yes

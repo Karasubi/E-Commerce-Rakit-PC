@@ -140,6 +140,10 @@ npx vercel@latest deploy --prod
 
 Folder `.vercel/` dan `.env*` (kecuali `.env.example`) sudah diabaikan oleh git.
 
+#### Auto-deploy saat push ke `main`
+
+Setiap push ke branch `main` otomatis men-deploy ulang produksi lewat GitHub Actions [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml); bisa juga dijalankan manual dari tab **Actions → Deploy production to Vercel → Run workflow**. Alur ini tidak menyimpan token Vercel sebagai rahasia: job menukar token OIDC GitHub menjadi token Vercel berumur pendek (`vercel/authenticate-cli-action`) berdasarkan kebijakan OIDC **`github-actions-deploy-main`** di tim Vercel (repo `Karasubi/E-Commerce-Rakit-PC`, branch `refs/heads/main`, perintah `deploy`, proyek `rakit-core`), lalu menjalankan `vercel deploy --prod`. Variabel repositori yang dipakai: `VERCEL_ORG_ID` dan `VERCEL_PROJECT_ID` (Settings → Secrets and variables → Actions → Variables). Bila kebijakan OIDC dihapus, buat ulang dengan `npx vercel@latest oidc-policies create` dan perbarui ID kebijakan di file workflow.
+
 ## Pintasan papan ketik & aksesibilitas
 
 | Aksi | Tetikus / sentuh | Papan ketik |
@@ -177,6 +181,7 @@ vercel.json                   konfigurasi Vercel (rewrite SPA, CSP dengan domain
 README.md                     panduan aplikasi (fitur, setup, deploy)
 PEMBAGIAN-TUGAS.md            pembagian tugas tim, sprint, requirement gratis, tutorial Git push/pull
 .github/workflows/build.yml   CI: npm ci + npm run build di setiap push/PR ke main
+.github/workflows/deploy.yml  CD: auto-deploy produksi ke Vercel via GitHub OIDC di setiap push ke main
 .github/pull_request_template.md  templat deskripsi & checklist Pull Request
 docs/PRODUCT.md               ringkasan produk, pengguna, batasan
 docs/DESIGN.md                token desain (warna, tipografi) & prinsip visual
